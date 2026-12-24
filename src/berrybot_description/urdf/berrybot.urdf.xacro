@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+  BerryBot'un ana tarif dosyasıdır. Robotun adı yalnız bu dosyada yazılıdır; öteki dosyalar buraya eklenir.
+  Ekleme sırası önemlidir, çünkü ölçüler ve ortak makrolar onları kullanan dosyalardan önce okunmalıdır.
+  Yalnız RViz'de çalışırken gazebo.xacro'yu ekleyen satır yoruma alınabilir; RViz'deki görüntü değişmez.
+-->
+<robot name="bb_flamingo" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find berrybot_description)/urdf/olculer.xacro" />
+    <xacro:include filename="$(find berrybot_description)/urdf/ortak.xacro" />
+    <xacro:include filename="$(find berrybot_description)/urdf/govde.xacro" />
+    <xacro:include filename="$(find berrybot_description)/urdf/ultrasonik.xacro" />
+    <xacro:include filename="$(find berrybot_description)/urdf/gazebo.xacro" />
+
+</robot>

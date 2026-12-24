@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<!--
+  HC-SR04 ultrasonik mesafe sensörünün link'i, joint'u ve Gazebo'daki karşılığı bu dosyadadır.
+
+  Gazebo'da hazır bir ultrasonik sensör bulunmadığı için dar açılı ve birkaç ışınlı bir lidar
+  (gpu_lidar) kullanılmıştır. HC-SR04'ün yaklaşık 15°'lik koni açısı yatayda beş ışınla, 2 cm ile
+  4 m arasındaki menzili de range etiketiyle modellenmiştir. Bu değerler veri sayfasındaki tipik
+  değerlerdir; BerryBot'un kendi sensöründe ölçülmemiştir. gpu_lidar bir görüntüleme (rendering)
+  sensörü olduğundan dünyada Sensors sisteminin yüklü olması gerekir (berrybot_bringup/worlds/depo.sdf).
+  Gazebo'daki sensör LaserScan mesajı yayınlar. Bu mesajı gerçek robottaki sensor_msgs/Range
+  mesajına dönüştürmek ayrı bir node'un işidir.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="ultrasonik_z" value="${ultrasonik_yukseklik - aks_yuksekligi}" />
+    <xacro:property name="ultrasonik_yari_aci" value="${7.5 * pi / 180.0}" />
+
+    <link name="ultrasonic_link">
+        <visual>
+            <geometry>
+                <box size="${ultrasonik_boy} ${ultrasonik_en} ${ultrasonik_kalinlik}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+            <material name="mavi" />
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${ultrasonik_boy} ${ultrasonik_en} ${ultrasonik_kalinlik}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+        </collision>
+        <xacro:box_inertia m="${ultrasonik_kutle}" x="${ultrasonik_boy}" y="${ultrasonik_en}"
+                           z="${ultrasonik_kalinlik}" o_xyz="0 0 0" o_rpy="0 0 0" />
+    </link>
+
+    <joint name="base_ultrasonic_joint" type="fixed">
+        <parent link="base_link" />
+        <child link="ultrasonic_link" />
+        <origin xyz="${ultrasonik_x} 0 ${ultrasonik_z}" rpy="0 0 0" />
+    </joint>
+
+    <gazebo reference="ultrasonic_link">
+        <sensor name="ultrasonik" type="gpu_lidar">
+            <topic>ultrasonik/scan</topic>
+            <gz_frame_id>ultrasonic_link</gz_frame_id>
+            <update_rate>20</update_rate>
+            <always_on>true</always_on>
+            <visualize>true</visualize>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>5</samples>
+                        <resolution>1</resolution>
+                        <min_angle>${-ultrasonik_yari_aci}</min_angle>
+                        <max_angle>${ultrasonik_yari_aci}</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>1</samples>
+                        <resolution>1</resolution>
+                        <min_angle>0</min_angle>
+                        <max_angle>0</max_angle>
+                    </vertical>
+                </scan>
+                <range>
+                    <min>0.02</min>
+                    <max>4.0</max>
+                    <resolution>0.003</resolution>
+                </range>
+            </ray>
+        </sensor>
+    </gazebo>
+
+</robot>

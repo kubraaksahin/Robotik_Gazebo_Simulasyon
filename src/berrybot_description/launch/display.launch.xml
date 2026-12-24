@@ -1,0 +1,22 @@
+<!--
+  BerryBot'u RViz'de görüntülemek için gereken üç node'u birlikte başlatır; tekerlek açıları
+  kaydırıcılı pencereden verilir. Launch dosyası şu komutla başlatılır:
+  ros2 launch berrybot_description display.launch.xml
+-->
+<launch>
+    <let name="urdf_path"
+         value="$(find-pkg-share berrybot_description)/urdf/berrybot.urdf.xacro" />
+    <let name="rviz_config_path"
+         value="$(find-pkg-share berrybot_description)/rviz/berrybot.rviz" />
+
+    <!-- type="str" sayesinde URDF metni YAML olarak ayrıştırılmaz; aksi hâlde yorumlardaki iki nokta launch'u durdurabilir -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path)')" type="str" />
+    </node>
+
+    <!-- Tekerlek açıları bu pencerede kaydırıcılarla verilir; gerçek robotta bu bilgiyi enkoder, Gazebo'da eklenti sağlar -->
+    <node pkg="joint_state_publisher_gui" exec="joint_state_publisher_gui" />
+
+    <node pkg="rviz2" exec="rviz2" args="-d $(var rviz_config_path)" />
+</launch>

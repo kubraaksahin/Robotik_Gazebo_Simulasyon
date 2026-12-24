@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!--
+  Bu dosyada öteki dosyaların ortak kullandığı renkler ve eylemsizlik makroları tanımlanmıştır.
+  Her makro, kütlesi ve boyutları verilen basit bir şekil için inertial etiketini üretir.
+
+  Makrolardaki formüller aşağıdadır. Eksenler link çerçevesinin x, y ve z eksenleri, birim kg·m²'dir.
+    kutu (kenarlar x, y, z)      Ixx = m/12 (y² + z²), Iyy = m/12 (x² + z²), Izz = m/12 (x² + y²)
+    silindir (r, l, ekseni z)    Ixx = Iyy = m/12 (3r² + l²), Izz = m r² / 2
+    küre (r)                     Ixx = Iyy = Izz = 2/5 m r²
+  Şekiller simetrik olduğu ve eksenler simetri eksenleriyle çakıştığı için çapraz terimler
+  (ixy, ixz, iyz) sıfırdır.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <material name="ahsap">
+        <color rgba="0.80 0.62 0.40 1" />
+    </material>
+
+    <material name="gri">
+        <color rgba="0.35 0.35 0.35 1" />
+    </material>
+
+    <material name="mavi">
+        <color rgba="0.12 0.37 0.66 1" />
+    </material>
+
+    <xacro:macro name="box_inertia" params="m x y z o_xyz o_rpy">
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12) * (y*y + z*z)}" ixy="0" ixz="0"
+                     iyy="${(m/12) * (x*x + z*z)}" iyz="0"
+                     izz="${(m/12) * (x*x + y*y)}" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="cylinder_inertia" params="m r l o_xyz o_rpy">
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(m/12) * (3*r*r + l*l)}" ixy="0" ixz="0"
+                     iyy="${(m/12) * (3*r*r + l*l)}" iyz="0"
+                     izz="${(m/2) * (r*r)}" />
+        </inertial>
+    </xacro:macro>
+
+    <xacro:macro name="sphere_inertia" params="m r o_xyz o_rpy">
+        <inertial>
+            <mass value="${m}" />
+            <origin xyz="${o_xyz}" rpy="${o_rpy}" />
+            <inertia ixx="${(2/5) * m * r * r}" ixy="0" ixz="0"
+                     iyy="${(2/5) * m * r * r}" iyz="0"
+                     izz="${(2/5) * m * r * r}" />
+        </inertial>
+    </xacro:macro>
+
+</robot>

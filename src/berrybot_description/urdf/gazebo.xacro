@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+  Bu dosyada robotun Gazebo Harmonic'teki davranışını belirleyen ayarlar bulunur. Sarhoş tekerin
+  sürtünmesi düşük tutulmuş, ayrıca iki eklenti (plugin) tanımlanmıştır. Birincisi diferansiyel
+  sürüş (DiffDrive) eklentisidir; ikincisi tekerlek joint'larının açı ve hızlarını yayınlar.
+
+  Tekerlekler arasındaki uzaklık (wheel_separation) ve tekerlek yarıçapı (wheel_radius) sayı olarak
+  yazılmamış, olculer.xacro'daki özelliklerden alınmıştır. Böylece robotun ölçüleri değiştiğinde
+  sürüş eklentisi de yeni ölçülerle çalışır.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Sarhoş teker fixed joint'la bağlı olduğundan dönmez; zeminde kayabilmesi için sürtünmesi düşük tutulmuştur -->
+    <gazebo reference="caster_wheel_link">
+        <mu1 value="0.1" />
+        <mu2 value="0.1" />
+    </gazebo>
+
+    <!-- Eklenti /cmd_vel'den gelen Twist komutuyla tekerlekleri sürer ve odom'dan base_footprint'e olan dönüşümü yayınlar -->
+    <gazebo>
+        <plugin
+            filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+            <left_joint>base_left_wheel_joint</left_joint>
+            <right_joint>base_right_wheel_joint</right_joint>
+            <frame_id>odom</frame_id>
+            <child_frame_id>base_footprint</child_frame_id>
+            <wheel_separation>${iz_genisligi}</wheel_separation>
+            <wheel_radius>${teker_yaricap}</wheel_radius>
+        </plugin>
+    </gazebo>
+
+    <!-- Tekerlek joint'larının açı ve hızlarını yayınlar; gerçek robottaki enkoderin simülasyondaki karşılığıdır -->
+    <gazebo>
+        <plugin
+            filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+            <joint_name>base_left_wheel_joint</joint_name>
+            <joint_name>base_right_wheel_joint</joint_name>
+        </plugin>
+    </gazebo>
+
+</robot>

@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!--
+  BerryBot'un hareketli tabanı bu dosyada tanımlanmıştır. Taban gövdeden, iki tekerlekten,
+  bilyeli sarhoş tekerden (caster) ve zemindeki base_footprint çerçevesinden oluşur.
+
+  Bu dosyada hiçbir ölçü sayı olarak yazılmamıştır. Boyutlar olculer.xacro'daki özelliklerden
+  alınır; parçaların konumları da bu özelliklerden ve dosyanın başındaki türetilen değerlerden
+  hesaplanır. Bu yüzden bir ölçüyü değiştirmek için bu dosya değil, olculer.xacro
+  düzenlenmelidir.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Türetilen değerler base_link'e göredir; base_link zeminden aks yüksekliği kadar yukarıdadır -->
+    <xacro:property name="aks_yuksekligi" value="${teker_yaricap}" />
+    <xacro:property name="govde_merkez_z" value="${govde_taban_yukseklik + govde_yukseklik / 2.0 - aks_yuksekligi}" />
+    <xacro:property name="sarhos_z" value="${sarhos_yaricap - aks_yuksekligi}" />
+
+    <link name="base_footprint" />
+
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <box size="${govde_boy} ${govde_en} ${govde_yukseklik}" />
+            </geometry>
+            <origin xyz="${govde_x} 0 ${govde_merkez_z}" rpy="0 0 0" />
+            <material name="ahsap" />
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${govde_boy} ${govde_en} ${govde_yukseklik}" />
+            </geometry>
+            <origin xyz="${govde_x} 0 ${govde_merkez_z}" rpy="0 0 0" />
+        </collision>
+        <xacro:box_inertia m="${govde_kutle}" x="${govde_boy}" y="${govde_en}" z="${govde_yukseklik}"
+                           o_xyz="${govde_x} 0 ${govde_merkez_z}" o_rpy="0 0 0" />
+    </link>
+
+    <joint name="base_joint" type="fixed">
+        <parent link="base_footprint" />
+        <child link="base_link" />
+        <origin xyz="0 0 ${aks_yuksekligi}" rpy="0 0 0" />
+    </joint>
+
+    <!-- Makro tekerleğin link'ini ve joint'unu birlikte üretir; yan parametresi tekerleğin robotun hangi yanında olacağını belirler -->
+    <xacro:macro name="teker" params="prefix yan">
+        <link name="${prefix}_wheel_link">
+            <visual>
+                <geometry>
+                    <cylinder radius="${teker_yaricap}" length="${teker_genislik}" />
+                </geometry>
+                <origin xyz="0 0 0" rpy="${pi / 2.0} 0 0" />
+                <material name="gri" />
+            </visual>
+            <!-- Çarpışma şekli olarak küre seçilmiştir; küre zemine tek noktada değdiği için Gazebo'daki temas daha kararlıdır -->
+            <collision>
+                <geometry>
+                    <sphere radius="${teker_yaricap}" />
+                </geometry>
+                <origin xyz="0 0 0" rpy="0 0 0" />
+            </collision>
+            <xacro:cylinder_inertia m="${teker_kutle}" r="${teker_yaricap}" l="${teker_genislik}"
+                                    o_xyz="0 0 0" o_rpy="${pi / 2.0} 0 0" />
+        </link>
+
+        <joint name="base_${prefix}_wheel_joint" type="continuous">
+            <parent link="base_link" />
+            <child link="${prefix}_wheel_link" />
+            <origin xyz="0 ${yan * iz_genisligi / 2.0} 0" rpy="0 0 0" />
+            <axis xyz="0 1 0" />
+        </joint>
+    </xacro:macro>
+
+    <xacro:teker prefix="right" yan="-1" />
+    <xacro:teker prefix="left" yan="1" />
+
+    <link name="caster_wheel_link">
+        <visual>
+            <geometry>
+                <sphere radius="${sarhos_yaricap}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+            <material name="gri" />
+        </visual>
+        <collision>
+            <geometry>
+                <sphere radius="${sarhos_yaricap}" />
+            </geometry>
+            <origin xyz="0 0 0" rpy="0 0 0" />
+        </collision>
+        <xacro:sphere_inertia m="${sarhos_kutle}" r="${sarhos_yaricap}" o_xyz="0 0 0" o_rpy="0 0 0" />
+    </link>
+
+    <!-- Sarhoş teker fixed bir joint'la bağlanmıştır ve dönmesi simüle edilmez; gazebo.xacro'daki düşük sürtünme zeminde kaymasını sağlar -->
+    <joint name="base_caster_wheel_joint" type="fixed">
+        <parent link="base_link" />
+        <child link="caster_wheel_link" />
+        <origin xyz="${sarhos_x} 0 ${sarhos_z}" rpy="0 0 0" />
+    </joint>
+
+</robot>

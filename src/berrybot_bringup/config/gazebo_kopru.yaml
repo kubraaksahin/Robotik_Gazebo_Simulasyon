@@ -1,0 +1,48 @@
+# Gazebo ile ROS 2 arasındaki köprünün ayarları (ros_gz_bridge, parameter_bridge).
+# Her kayıt bir topic'in ROS 2'deki ve Gazebo'daki adını, iki taraftaki mesaj tipini ve verinin
+# hangi yönde aktarılacağını verir.
+# Gazebo'daki topic adları gz topic -l komutuyla, bir topic'in tipi gz topic -i -t <topic> ile görülebilir.
+# Model adı (berrybot) URDF'teki robot adından, dünya adı (depo) depo.sdf'teki <world name> değerinden gelir.
+# Bu adlardan biri değişirse aşağıdaki gz_topic_name değerleri de buna göre değiştirilmelidir.
+
+# Simülasyon saati (Gazebo -> ROS 2)
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# Hız komutları (ROS 2 -> Gazebo)
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/model/bb_flamingo/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# Eklem durumları (Gazebo -> ROS 2)
+- ros_topic_name: "/joint_states"
+  gz_topic_name: "/world/yesilirmak_5h/model/bb_flamingo/joint_state"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# TF dönüşüm bilgisi (Gazebo -> ROS 2)
+- ros_topic_name: "/tf"
+  gz_topic_name: "/model/bb_flamingo/tf"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# Odometri bilgisi (Gazebo -> ROS 2)
+- ros_topic_name: "/odom"
+  gz_topic_name: "/model/bb_flamingo/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# Ultrasonik sensör taraması (Gazebo -> ROS 2)
+- ros_topic_name: "/ultrasonik/scan"
+  gz_topic_name: "/ultrasonik/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS

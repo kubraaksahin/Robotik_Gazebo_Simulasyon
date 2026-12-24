@@ -1,0 +1,29 @@
+# Vize parametre dosyası (Soru 6). Değerler görev belgesindeki grup bilgilerinden yazılmalıdır.
+# Parametrelerin tipi önemlidir. Ondalıklı parametrelere, listelerin içinde de, ondalık sayı yazılmalıdır
+# (0.10, 3.0, 1.0); durum_hz ise tamsayıdır.
+# Node'ların Gazebo'nun saatini kullanması için ikisinde de use_sim_time true olmalıdır.
+
+menzil_dugumu:
+  ros__parameters:
+    use_sim_time: true
+    min_menzil: 0.02
+    max_menzil: 2.0        # grup bilgilerindeki değer
+    gorus_acisi: 0.2618       # HC-SR04'ün koni açısı, radyan cinsinden (görev belgesinde verilmiştir)
+
+kurye:
+  ros__parameters:
+    use_sim_time: true
+    istasyon_adlari: ["A", "B", "C"]
+    istasyon_x: [0.6, 0.95, 1.65]
+    istasyon_y: [-0.55, 0.6, -0.3]
+    pano_yon_derece: [-90.0, 90.0, 90.0]
+    istasyon_sirasi: ["C", "B", "A"]
+    v_max: 0.1
+    v_ust_sinir: 0.2
+    w_max: 0.8
+    varis_toleransi: 0.06
+    yon_toleransi_derece: 3.0
+    bekleme_suresi: 2.0
+    durma_mesafesi: 0.12
+    yavaslama_mesafesi: 0.32
+    durum_hz: 5.0

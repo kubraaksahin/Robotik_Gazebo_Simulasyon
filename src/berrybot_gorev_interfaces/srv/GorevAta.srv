@@ -1,0 +1,7 @@
+# G10 - Rota servisi (ad: /gorev_ata)
+# Üç çizgi (---) üst kısmı İSTEK (request), alt kısmı YANIT (response) alanlarıdır.
+
+string[] istasyonlar   # İstek: Robotun sırayla gideceği istasyon adları listesi (örn: ["A", "C"])
+---
+bool kabul             # Yanıt: İstek geçerli ise true, değilse false
+string gerekce         # Yanıt: "tamam", "bos" veya "bilinmeyen"

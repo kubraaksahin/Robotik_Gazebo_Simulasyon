@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!--
+  BerryBot'un bütün ölçüleri bu dosyadadır. Uzunluklar metre, kütleler kilogram cinsindendir.
+
+  Aşağıdaki değerler gerçek bir BerryBot'ta ölçülmemiştir. İz genişliği final projesindeki
+  varsayımla aynıdır; öteki değerler küçük iki tekerlekli robotlar için seçilmiş yaklaşık
+  değerlerdir. Robotunuzu ölçtükten sonra yalnız bu dosyayı değiştirmeniz yeterlidir, çünkü
+  link'ler, joint'lar, eylemsizlik değerleri ve Gazebo eklentisi bu ölçülerden hesaplanır.
+
+  Eksenler REP 103'e uyar (x ileri, y sola, z yukarı). base_link'in başlangıç noktası iki
+  tekerleğin dönme ekseninin ortasındadır (aks ortası); base_footprint bu noktanın zemindeki izdüşümüdür.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Tekerlek (sol ve sağ aynı) -->
+    <xacro:property name="teker_yaricap" value="0.030" />     <!-- tekerlek çapının yarısı; çap cetvelle ölçülebilir -->
+    <xacro:property name="teker_genislik" value="0.025" />    <!-- lastiğin eni -->
+    <xacro:property name="iz_genisligi" value="0.135" />       <!-- iki tekerleğin orta düzlemleri arasındaki uzaklık (L) -->
+
+    <!-- Gövde dikdörtgen bir kutu olarak modellenmiştir -->
+    <xacro:property name="govde_boy" value="0.185" />          <!-- x yönündeki boyut -->
+    <xacro:property name="govde_en" value="0.100" />           <!-- y yönündeki boyut -->
+    <xacro:property name="govde_yukseklik" value="0.050" />    <!-- z yönündeki boyut -->
+    <xacro:property name="govde_x" value="0.025" />            <!-- gövde merkezinin aks ortasından ileri doğru uzaklığı -->
+    <xacro:property name="govde_taban_yukseklik" value="0.045" />  <!-- zeminden gövdenin alt yüzüne olan yükseklik -->
+
+    <!-- Bilyeli sarhoş teker (caster) -->
+    <xacro:property name="sarhos_yaricap" value="0.010" />
+    <xacro:property name="sarhos_x" value="0.105" />           <!-- aks ortası ile bilye merkezi arasındaki yatay uzaklık -->
+
+    <!-- HC-SR04 ultrasonik mesafe sensörü gövdenin önüne takılıdır ve ileri bakar -->
+    <xacro:property name="ultrasonik_x" value="0.125" />     <!-- aks ortasından sensör kutusunun merkezine olan ileri uzaklık -->
+    <xacro:property name="ultrasonik_yukseklik" value="0.045" />   <!-- zeminden sensör merkezine olan yükseklik -->
+    <xacro:property name="ultrasonik_boy" value="0.015" />
+    <xacro:property name="ultrasonik_en" value="0.020" />
+    <xacro:property name="ultrasonik_kalinlik" value="0.015" />
+
+    <!-- Kütleler tartıyla ölçülebilir; robotun toplam kütlesi yaklaşık 0.43 kg'dır -->
+    <xacro:property name="govde_kutle" value="0.35" />        <!-- pil, kart ve motorlar dahil -->
+    <xacro:property name="teker_kutle" value="0.03" />
+    <xacro:property name="sarhos_kutle" value="0.01" />
+    <xacro:property name="ultrasonik_kutle" value="0.01" />
+
+</robot>

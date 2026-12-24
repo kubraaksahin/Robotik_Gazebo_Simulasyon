@@ -1,0 +1,50 @@
+<!--
+  BerryBot'u Gazebo Harmonic'teki depo dünyasında başlatır. Aynı launch, Gazebo ile ROS 2 arasındaki
+  köprüyü ve RViz'i de başlatır. robot_state_publisher ve RViz Gazebo'nun saatini (use_sim_time)
+  kullanır; köprü /clock, /cmd_vel, /joint_states, /tf, /odom ve ultrasonik sensörün topic'lerini
+  taşır.
+
+  Launch şu komutla başlatılır:  ros2 launch berrybot_bringup berrybot_gazebo.launch.xml
+  Robotu klavyeyle sürmek için:  ros2 run teleop_twist_keyboard teleop_twist_keyboard
+  Başka bir dünya verilirse (dunya:=...), gazebo_kopru.yaml'daki /world/depo/... adı da o dünyanın
+  adına göre değiştirilmelidir; aksi hâlde /joint_states gelmez ve tekerlekler RViz'de görünmez.
+-->
+<launch>
+    <arg name="dunya" default="$(find-pkg-share berrybot_bringup)/worlds/depo.sdf" />
+    <!-- Bu iki argüman ekransız çalıştırma içindir; gz_ek Gazebo'ya ek argüman verir, rviz false olursa RViz açılmaz -->
+    <arg name="gz_ek" default="" />
+    <arg name="rviz" default="true" />
+
+    <let name="urdf_path"
+         value="$(find-pkg-share berrybot_description)/urdf/berrybot.urdf.xacro" />
+    <let name="kopru_ayari"
+         value="$(find-pkg-share berrybot_bringup)/config/gazebo_kopru.yaml" />
+    <let name="rviz_ayari"
+         value="$(find-pkg-share berrybot_bringup)/rviz/berrybot_gazebo.rviz" />
+
+    <!-- 1. robot_state_publisher URDF'i /robot_description'a, sabit dönüşümleri /tf_static'e yayınlar;
+         tekerlek açılarını /joint_states'ten alır. type="str" sayesinde URDF metni YAML olarak ayrıştırılmaz. -->
+    <node pkg="robot_state_publisher" exec="robot_state_publisher">
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path)')" type="str" />
+        <param name="use_sim_time" value="true" />
+    </node>
+
+    <!-- 2. Gazebo dünyayı açar; -r seçeneği simülasyonu beklemeden başlatır -->
+    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+        <arg name="gz_args" value="$(var dunya) -r $(var gz_ek)" />
+    </include>
+
+    <!-- 3. create node'u robotu /robot_description topic'indeki tariften dünyaya ekler (spawn) -->
+    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />
+
+    <!-- 4. Köprünün hangi topic'i hangi yönde taşıyacağı config/gazebo_kopru.yaml dosyasında yazılıdır -->
+    <node pkg="ros_gz_bridge" exec="parameter_bridge">
+        <param name="config_file" value="$(var kopru_ayari)" />
+    </node>
+
+    <!-- 5. RViz'in Fixed Frame'i odom'dur; böylece robotun başlangıçtan bu yana yaptığı hareket görülür -->
+    <node pkg="rviz2" exec="rviz2" args="-d $(var rviz_ayari)" if="$(var rviz)">
+        <param name="use_sim_time" value="true" />
+    </node>
+</launch>

@@ -1,0 +1,26 @@
+<!--
+  Soru 6. Bu launch dosyası Gazebo'yu, köprüyü, RViz'i, menzil node'unu ve kurye node'unu tek
+  komutla başlatacaktır. Tamamlandıktan sonra şu komutla başlatılır:
+  ros2 launch berrybot_gorev gorev.launch.xml
+
+  TODO
+  1. berrybot_bringup paketindeki berrybot_gazebo.launch.xml dosyasını include edin ve dunya
+     argümanına kendi dünya dosyanızı verin ($(find-pkg-share berrybot_bringup)/worlds/<dünya adı>.sdf).
+  2. menzil_dugumu ve kurye node'larını başlatın; ikisi de parametrelerini config/gorev.yaml'dan okusun.
+-->
+<launch>
+  <!-- Gazebo ve robot modelini grubun dünyasıyla (yesilirmak_5h.sdf) başlat -->
+  <include file="$(find-pkg-share berrybot_bringup)/launch/berrybot_gazebo.launch.xml">
+    <arg name="dunya" value="$(find-pkg-share berrybot_bringup)/worlds/yesilirmak_5h.sdf"/>
+  </include>
+
+  <!-- Menzil düğümünü gorev.yaml parametreleriyle başlat -->
+  <node pkg="berrybot_gorev" exec="menzil_dugumu" name="menzil_dugumu" output="screen">
+    <param from="$(find-pkg-share berrybot_gorev)/config/gorev.yaml"/>
+  </node>
+
+  <!-- Kurye düğümünü gorev.yaml parametreleriyle başlat -->
+  <node pkg="berrybot_gorev" exec="kurye" name="kurye" output="screen">
+    <param from="$(find-pkg-share berrybot_gorev)/config/gorev.yaml"/>
+  </node>
+</launch>
